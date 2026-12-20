@@ -4,3 +4,5 @@
 header{position:fixed;top:0;left:0;right:0;z-index:100;width:100%;max-width:none;margin:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line);box-shadow:0 2px 12px #00000006}html{scroll-padding-top:80px}section{scroll-margin-top:0}@media(max-width:760px){header{position:fixed}nav{top:64px;max-height:calc(100dvh - 80px);overflow:auto}}
 
 .detail{max-width:1100px;margin:auto;padding-top:85px;min-height:75vh}.detail h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(42px,7vw,76px)}.detail h2{margin-top:36px}.detail .eyebrow{margin-top:32px}.detail-photo{height:clamp(160px,30vw,340px);background-size:cover;background-position:center;border-radius:16px;margin:28px 0}.projects .body h3 a{font-size:inherit}.detail .primary{margin-top:20px}
+
+.delivery-flow{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.delivery-flow span{flex:1;min-width:100px;border:1px solid var(--line);border-radius:12px;padding:18px 12px;text-align:center;background:var(--panel)}.email-link{display:inline-block;margin:12px 16px;overflow-wrap:anywhere}
