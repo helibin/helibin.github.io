@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>fds相关名词概念 · Helibin</title><meta name="description" content="fds
+
+fds, 工厂数据系统，全称Factory Data System
+
+组态软件
+
+组态软件，SCADA，又称组态监控系统软件，是指数据采集与过程控制的专用软件，也是指在自动控制系统监控层一级的软件平台和开发环境。这些软件实际上也是一种通过灵活的组态方式，为用户提供快速构建工业自动控制系统监控功能的、通用层次的">
+<link rel="canonical" href="https://helibin.com/blog/ming-ci-gai-nian/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>fds相关名词概念</h1>
+<div class="post-meta"><time datetime="2020-03-25">2020-03-25</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">fds</a></li><li><a href="#sec-2">组态软件</a></li><li><a href="#sec-3">opc</a></li><li><a href="#sec-4">OLE</a></li><li><a href="#sec-5">MES</a></li><li><a href="#sec-6">plc</a></li><li><a href="#sec-7">Modbus</a></li><li><a href="#sec-8">FPGA</a></li><li><a href="#sec-9">智能三菱网关</a></li><li><a href="#sec-10">CX-Programmer</a></li><li><a href="#sec-11">PLC厂商</a></li><li><a href="#sec-12">传感器</a></li><li><a href="#sec-13">灵秀智能设备数据采集系统架构</a></li></ol></nav>
+<div class="post-body">
+<h2 id="sec-1">fds</h2><p>fds, 工厂数据系统，全称Factory Data System</p><h2 id="sec-2">组态软件</h2><p>组态软件，SCADA，又称组态监控系统软件，是指数据采集与过程控制的专用软件，也是指在自动控制系统监控层一级的软件平台和开发环境。这些软件实际上也是一种通过灵活的组态方式，为用户提供快速构建工业自动控制系统监控功能的、通用层次的软件工具。组态软件广泛应用于机械、汽车、石油、化工、造纸、水处理以及过程控制等诸多领域。</p><ul><li>InTouch<br>Wonderware的InTouch软件是最早进入我国的组态软件。在80年代末、90年代初，基于Windows3.1的InTouch软件曾让我们耳目一新，并且InTouch提供了丰富的图库。</li></ul><p>但是，早期的InTouch软件采用DDE方式与驱动程序通信，性能较差，最新的InTouch7.0版已经完全基于32位的Windows平台，并且提供了OPC支持。</p><ul><li>iFix</li></ul><p>Intellution公司以Fix组态软件起家，1995年被爱默生收购，现在是爱默生集团的全资子公司，Fix6.x软件提供工控人员熟悉的概念和操作界面，并提供完备的驱动程序（需单独购买）。</p><p>Intellution将自己最新的产品系列命名为iFiX，在iFiX中，Intellution提供了强大的组态功能，但新版本与以往的6.x版本并不完全兼容。原有的Script语言改为VBA（Visual Basic For Application），并且在内部集成了微软的VBA开发环境。</p><ul><li>Citech</li></ul><p>CiT公司的Citech也是较早进入中国市场的产品。Citech具有简洁的操作方式，但其操作方式更多的是面向程序员，而不是工控用户。</p><p>Citech提供了类似C语言的脚本语言进行二次开发，但与iFix不同的是，Citech的脚本语言并非是面向对象的，而是类似于C语言，这无疑为用户进行二次开发增加了难度。</p><h2 id="sec-3">opc</h2><p>OPC是OLE for Process Control的缩写，即应用于过程控制的OLE。它是为了解决应用软件与各种设备驱动程序的通信而产生的一项工业技术规范和标准。它采用客户/服务器体系，基于Microsoft的OLE/COM技术，为硬件厂商和应用软件开发者提供了一套标准的接口。</p><h2 id="sec-4">OLE</h2><p>Object Linking and Embedding，对象连接与嵌入，简称OLE技术。OLE 不仅是桌面应用程序集成，而且还定义和实现了一种允许应用程序作为软件“对象”（数据集合和操作数据的函数）彼此进行“连接”的机制，这种连接机制和协议称为组件对象模型（COM）。</p><h2 id="sec-5">MES</h2><p>MES系统即制造执行系统 (manufacturing execution system，简称MES）是美国AMR公司(Advanced Manufacturing Research，Inc．)在90年代初提出的，旨在加强MRP计划的执行功能，把MRP计划同车间作业现场控制，通过执行系统联系起来。这里的现场控制包括PLC程控器、数据采集器、条形码、各种计量及检测仪器、机械手等。MES系统设置了必要的接口，与提供生产现场控制设施的厂商建立合作关系。</p><h2 id="sec-6">plc</h2><p>可编程逻辑控制器(Programmable Logic Controller，PLC)，一种具有微处理器的用于自动化控制的数字运算控制器，可以将控制指令随时载入内存进行储存与执行。可编程控制器由CPU、指令及数据内存、输入/输出接口、电源、数字模拟转换等功能单元组成。早期的可编程逻辑控制器只有逻辑控制的功能，所以被命名为可编程逻辑控制器，后来随着不断地发展，这些当初功能简单的计算机模块已经有了包括逻辑控制、时序控制、模拟控制、多机通信等各类功能，名称也改为可编程控制器(Programmable Controller)，但是由于它的简写PC与个人电脑(Personal Computer)的简写相冲突，加上习惯的原因，人们还是经常使用可编程逻辑控制器这一称呼，并仍使用PLC这一缩写</p><h2 id="sec-7">Modbus</h2><p>Modbus是一种串行通信协议，是Modicon公司（现在的施耐德电气 Schneider Electric）于1979年为使用可编程逻辑控制器（PLC）通信而发表。Modbus已经成为工业领域通信协议的业界标准（De facto），并且现在是工业电子设备之间常用的连接方式。大多数Modbus设备通信通过串口EIA-485物理层进行。</p><h2 id="sec-8">FPGA</h2><p>FPGA（Field Programmable Gate Array）是在PAL、GAL等可编程器件的基础上进一步发展的产物。它是作为专用集成电路（ASIC）领域中的一种半定制电路而出现的，既解决了定制电路的不足，又克服了原有可编程器件门电路数有限的缺点。FPGA采用了逻辑单元阵列LCA（Logic Cell Array）这样一个概念，内部包括可配置逻辑模块CLB（Configurable Logic Block）、输入输出模块IOB（Input Output Block）和内部连线（Interconnect）三个部分。 现场可编程门阵列（FPGA）是可编程器件，与传统逻辑电路和门阵列（如PAL，GAL及CPLD器件）相比，FPGA具有不同的结构</p><h2 id="sec-9">智能三菱网关</h2><p>智能三菱网关是一款支持4G/3G/WIFI/PPPOE/ethernet等各种网络接入方式、支持各种工控协议解析，支持MQTT上行协议，支持三菱网关信息采集管理，支持设备和变量的定义和远程部署、支持自定义方式的数据采集和数据控制和支持防火墙等功能为一体的嵌入式工业级智能三菱网关。</p><h2 id="sec-10">CX-Programmer</h2><p>plc编程软件，官网： <a href="https://www.fa.omron.com.cn">https://www.fa.omron.com.cn</a></p><p>欧姆龙CX-P梯形图编程支持软件为使用者提供了从操作界面到程序注释的全中文操作环境，支持Windows的拖拉及粘贴操作，以及完备的检索功能和常用标准位简易输入功能。为使用者创造了一个高效的编程操作环境</p><h2 id="sec-11">PLC厂商</h2><ul><li>西门子</li><li>欧姆龙</li><li>施耐德</li><li>通用</li></ul><h2 id="sec-12">传感器</h2><p>Sensors，也常被称为转换器，可将真实世界中的物理现象如温度、力和运动转化为电压或电流信号，并输入到ADC中。常见的传感器包括测量温度的热电偶、热敏电阻与RTD，测量运动的加速度计以及测量力的应变计。</p><h2 id="sec-13">灵秀智能设备数据采集系统架构</h2><p>官网：<a href="http://www.xalxzn.com/">http://www.xalxzn.com/</a></p><figure class="kg-card kg-image-card"><img src="/blog/images/2020/03/15851249190108.jpg" class="kg-image" alt loading="lazy"></figure>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/wai-jie-jin-qian-yuan-ze/">← 外借金钱原则</a><a href="/blog/">文章列表</a><a href="/blog/homebrew/">homebrew →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

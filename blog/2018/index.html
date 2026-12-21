@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>2018！不再迷茫。 · Helibin</title><meta name="description" content="&gt; 学习充电：
+
+
+ * Python（flask）
+ * PHP（laravel）
+ * ES7
+ * Vue.js（element）
+ * Socket.IO
+
+&gt; 目标
+
+
+ * 实现一个电子商城
+ * 电子商城app
+ * 微信公众号/小程序
+ * 个人网站及周边
+ * 存点小钱
+ * 读两三本书">
+<link rel="canonical" href="https://helibin.com/blog/2018/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>2018！不再迷茫。</h1>
+<div class="post-meta"><time datetime="2018-01-11">2018-01-11</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">学习充电：</a></li><li><a href="#sec-2">目标</a></li></ol></nav>
+<div class="post-body">
+<!--kg-card-begin: markdown--><h2 id="sec-1">
+<h2>学习充电：</h2>
+</h2>
+<ul>
+<li>Python（flask）</li>
+<li>PHP（laravel）</li>
+<li>ES7</li>
+<li>Vue.js（element）</li>
+<li>Socket.IO</li>
+</ul>
+<h2 id="sec-2">
+<h2>目标</h2>
+</h2>
+<ul>
+<li>实现一个电子商城</li>
+<li>电子商城app</li>
+<li>微信公众号/小程序</li>
+<li>个人网站及周边</li>
+<li>存点小钱</li>
+<li>读两三本书</li>
+</ul>
+<!--kg-card-end: markdown-->
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/es6-7-8/">← ES6/7/8异步实例</a><a href="/blog/">文章列表</a><a href="/blog/wechat-jump-game/">微信小游戏-跳一跳 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

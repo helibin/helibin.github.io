@@ -1,0 +1,6 @@
+# macOS extended attributes
+._*
+.DS_Store
+
+# backup files
+*.bak-*

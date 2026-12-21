@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>GIT-从零到壹 · Helibin</title><meta name="description" content="注：&lt;&gt; 为必填项，[]为选填项
+
+安装git
+
+安装教程参考：GIT官网-起步
+[https://git-scm.com/book/zh/v2/%E8%B5%B7%E6%AD%A5-%E5%AE%89%E8%A3%85-Git]
+
+生成密钥对
+
+ssh-keygen -t rsa -C  // 生成密钥，一路回车即可">
+<link rel="canonical" href="https://helibin.com/blog/cong-ling-dao-yi/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>GIT-从零到壹</h1>
+<div class="post-meta"><time datetime="2019-12-21">2019-12-21</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">安装git</a></li><li><a href="#sec-2">生成密钥对</a></li><li><a href="#sec-3">配置git</a></li></ol></nav>
+<div class="post-body">
+<p>注：<code>&lt;&gt;</code> 为必填项，<code>[]</code>为选填项</p><h2 id="sec-1">安装git</h2><p>安装教程参考：<a href="https://git-scm.com/book/zh/v2/%E8%B5%B7%E6%AD%A5-%E5%AE%89%E8%A3%85-Git">GIT官网-起步</a></p><h2 id="sec-2">生成密钥对</h2><pre><code class="language-text">ssh-keygen -t rsa -C &lt;你的邮箱&gt; // 生成密钥，一路回车即可生成~/.ssh/id_rsa
+例：ssh-keygen -t rsa -C me@helibin.com
+</code></pre><p>添加公钥到git服务器</p><ul><li>登录<a href="https://git.ajaxp.com">git服务器</a></li><li>进入<a href="https://git.ajaxp.com/user/settings/ssh">个人中心添加ssh密钥</a>，密钥内容是上一步生成的~/.ssh/id_rsa.pub文件的内容</li></ul><h2 id="sec-3">配置git</h2><pre><code class="language-text"># 所有项目（在任意位置执行以下命令）
+git config --global user.name &lt;你的名字&gt;
+git config --global user.email &lt;你的邮箱&gt;
+例：git config --global user.name lybeen
+    git config --global user.email me@helibin.com
+# 某一项目（在项目目录执行以下命令）
+git config --local user.name &lt;你的名字&gt;
+git config --local user.email &lt;你的邮箱&gt;
+例：git config --local user.name 何丽彬
+    git config --local user.email helibin@work.com
+</code></pre><p>免密码连接git服务器配置</p><pre><code class="language-text">echo '
+# AJAX派
+Host git.ajaxp.com
+HostName git.ajaxp.com
+Port 60222
+IdentityFile ~/.ssh/id_rsa
+User git' | tee -a ~/.ssh/config
+</code></pre><p>测试git服务器连接</p><pre><code class="language-text">ssh -T git@git.ajaxp.com
+</code></pre><p>拉取代码</p><pre><code class="language-text">git clone &lt;项目地址&gt;
+例：git clone git.ajaxp.com:helibin/test.git
+</code></pre>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/macos-jing-pin-ruan-jian/">← macOS精品软件</a><a href="/blog/">文章列表</a><a href="/blog/es6-7-8/">ES6/7/8异步实例 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

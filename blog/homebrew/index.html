@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>homebrew · Helibin</title><meta name="description" content="安装使用
+
+ * 安装
+
+/usr/bin/ruby -e &quot;$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)&quot;
+注：期间会阻断，需要敲回车键继续，然后输入密码安装
+
+
+ * 国内镜像源-中科大
+
+# 替换br">
+<link rel="canonical" href="https://helibin.com/blog/homebrew/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>homebrew</h1>
+<div class="post-meta"><time datetime="2020-03-16">2020-03-16</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">安装使用</a></li><li><a href="#sec-2">手动下载文件，拷贝到缓存位置</a></li></ol></nav>
+<div class="post-body">
+<h2 id="sec-1">安装使用</h2><ul><li>安装</li></ul><pre><code class="language-text">/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
+注：期间会阻断，需要敲回车键继续，然后输入密码安装
+</code></pre><ul><li>国内镜像源-中科大</li></ul><pre><code class="language-text"># 替换brew.git:
+cd "$(brew --repo)" &amp;&amp; git remote set-url origin https://mirrors.ustc.edu.cn/brew.git
+# 替换homebrew-core.git:
+cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core" &amp;&amp; git remote set-url origin https://mirrors.ustc.edu.cn/homebrew-core.git 
+# 替换homebrew-bottles
+echo 'export HOMEBREW_BOTTLE_DOMAIN=https://mirrors.ustc.edu.cn/homebrew-bottles' &gt;&gt; ~/.zshrc
+</code></pre><ul><li>国内镜像源-阿里云</li></ul><pre><code class="language-text"># 替换brew.git:
+cd "$(brew --repo)" &amp;&amp; git remote set-url origin https://mirrors.aliyun.com/homebrew/brew.git
+# 替换homebrew-core.git:
+cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core" &amp;&amp; git remote set-url origin https://mirrors.aliyun.com/homebrew/homebrew-core.git 
+# 替换homebrew-bottles
+echo 'export HOMEBREW_BOTTLE_DOMAIN=https://mirrors.aliyun.com/homebrew/homebrew-bottles' &gt;&gt; ~/.bash_custom
+</code></pre><ul><li>重置镜像源</li></ul><pre><code class="language-text"># 重置brew.git:
+cd "$(brew --repo)" &amp;&amp; git remote set-url origin https://github.com/Homebrew/brew.git
+# 重置homebrew-core.git:
+cd "$(brew --repo)/Library/Taps/homebrew/homebrew-core" &amp;&amp; git remote set-url origin https://github.com/Homebrew/homebrew-core.git
+
+cd $home &amp;&amp; brew update
+</code></pre><ul><li>使用</li></ul><pre><code class="language-text">brew install [软件包]，如：brew install wget
+</code></pre><p>下载缓慢，手动下载</p><ul><li>brew [cask] install &lt;软件名&gt;<br>自动生成缓存文件，获取下载链接，例：<br></li></ul><figure class="kg-card kg-image-card"><img src="/blog/images/2020/03/15843197216740.jpg" class="kg-image" alt loading="lazy"></figure><p><br>下载链接：<a href="https://github.com/AdoptOpenJDK/openjdk12-binaries/releases/download/jdk-12.0.2%2B10.2/OpenJDK12U-jdk_x64_mac_hotspot_12.0.2_10.pkg">https://github.com/AdoptOpenJDK/openjdk12-binaries/releases/download/jdk-12.0.2%2B10.2/OpenJDK12U-jdk_x64_mac_hotspot_12.0.2_10.pkg</a></p><h2 id="sec-2">手动下载文件，拷贝到缓存位置</h2><ul><li>ll ~/Library/Caches/Homebrew/downloads</li><li>覆盖原来的缓存文件名<br>例：cp ~/Downloads/OpenJDK12U-jdk_x64_mac_hotspot_12.0.2_10.pkg 436348d9da26743e0ad4ac73a028385399e9f02ae915743dae53ca104bbe790e--OpenJDK12U-jdk_x64_mac_hotspot_12.0.2_10.pkg.incomplete<br></li></ul><figure class="kg-card kg-image-card"><img src="/blog/images/2020/03/15843205118173.jpg" class="kg-image" alt loading="lazy"></figure><ul><li>brew [cask] install &lt;软件名&gt;</li></ul>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/ming-ci-gai-nian/">← fds相关名词概念</a><a href="/blog/">文章列表</a><a href="/blog/mysql57/">MySql-5.7 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

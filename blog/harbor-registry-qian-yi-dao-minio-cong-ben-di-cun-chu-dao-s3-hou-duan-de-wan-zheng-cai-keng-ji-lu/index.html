@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>Harbor Registry 迁移到 MinIO：从本地存储到 S3 后端的完整踩坑记录 · Helibin</title><meta name="description" content="最近把 Harbor 的镜像存储从本地磁盘迁移到了 MinIO。原本以为只是简单地把 registry 目录同步到 MinIO Bucket，然后修改 Harbor 的 storage_service.s3 配置即可，实际过程中踩了几个典型坑：路径前缀、rootdirectory、MinIO 底层目录直接拷贝、大文件上">
+<link rel="canonical" href="https://helibin.com/blog/harbor-registry-qian-yi-dao-minio-cong-ben-di-cun-chu-dao-s3-hou-duan-de-wan-zheng-cai-keng-ji-lu/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>Harbor Registry 迁移到 MinIO：从本地存储到 S3 后端的完整踩坑记录</h1>
+<div class="post-meta"><time datetime="2026-07-04">2026-07-04</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#%E4%B8%80%E3%80%81%E5%8E%9F%E5%A7%8B%E7%8E%AF%E5%A2%83">一、原始环境</a></li><li><a href="#%E4%BA%8C%E3%80%81%E5%85%88%E7%A1%AE%E8%AE%A4-harbor-%E6%9C%AC%E5%9C%B0%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84">二、先确认 Harbor 本地目录结构</a></li><li><a href="#%E4%B8%89%E3%80%81%E4%B8%8D%E8%A6%81%E7%9B%B4%E6%8E%A5%E6%93%8D%E4%BD%9C-minio-%E5%BA%95%E5%B1%82-data-%E7%9B%AE%E5%BD%95">三、不要直接操作 MinIO 底层 data 目录</a></li><li><a href="#%E5%9B%9B%E3%80%81%E9%85%8D%E7%BD%AE-mc-alias%EF%BC%9A%E5%90%8C%E6%9C%BA%E4%B8%80%E5%AE%9A%E4%B8%8D%E8%A6%81%E7%BB%95%E5%85%AC%E7%BD%91%E5%9F%9F%E5%90%8D">四、配置 mc alias：同机一定不要绕公网域名</a></li><li><a href="#%E4%BA%94%E3%80%81%E8%BF%81%E7%A7%BB%E5%91%BD%E4%BB%A4">五、迁移命令</a></li><li><a href="#%E5%85%AD%E3%80%81%E9%81%87%E5%88%B0%E7%9A%84%E5%A4%A7%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%94%99%E8%AF%AF">六、遇到的大文件上传错误</a></li><li><a href="#%E4%B8%83%E3%80%81%E8%BF%81%E7%A7%BB%E5%90%8E%E9%AA%8C%E8%AF%81">七、迁移后验证</a></li><li><a href="#%E5%85%AB%E3%80%81harbor-%E7%9A%84-s3-%E9%85%8D%E7%BD%AE">八、Harbor 的 S3 配置</a></li><li><a href="#%E4%B9%9D%E3%80%81harbor-%E5%92%8C-minio-%E5%90%8C%E6%9C%BA%E6%97%B6%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%BB%95%E5%85%AC%E7%BD%91%E8%AE%BF%E9%97%AE">九、Harbor 和 MinIO 同机时，不要绕公网访问</a></li><li><a href="#%E5%8D%81%E3%80%81%E9%87%8D%E6%96%B0%E7%94%9F%E6%88%90-harbor-%E9%85%8D%E7%BD%AE">十、重新生成 Harbor 配置</a></li><li><a href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%9C%80%E7%BB%88%E6%80%BB%E7%BB%93">十一、最终总结</a></li></ol></nav>
+<div class="post-body">
+<p>最近把 Harbor 的镜像存储从本地磁盘迁移到了 MinIO。原本以为只是简单地把 registry 目录同步到 MinIO Bucket，然后修改 Harbor 的 <code>storage_service.s3</code> 配置即可，实际过程中踩了几个典型坑：路径前缀、<code>rootdirectory</code>、MinIO 底层目录直接拷贝、大文件上传失败、以及同机服务绕公网访问等。</p><p>这篇记录一下完整迁移过程和最终稳定方案。</p><hr><h2 id="%E4%B8%80%E3%80%81%E5%8E%9F%E5%A7%8B%E7%8E%AF%E5%A2%83">一、原始环境</h2><p>Harbor 和 MinIO 都部署在同一台机器上，但不在同一个 Docker 网络里。</p><p>MinIO 的 <code>docker-compose.yml</code> 类似这样：</p><pre><code class="language-yaml">services:
+  minio:
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+    restart: always
+    privileged: true
+    ports:
+      - 9000:9000
+      - 9001:9001
+    volumes:
+      - ./minio/config:/root/.minio
+      - ./minio/data:/data
+    ...
+</code></pre><p>宿主机实际路径是：</p><pre><code class="language-bash">/data/docker/minio/data
+</code></pre><p>Harbor 原来的 registry 数据目录是：</p><pre><code class="language-bash">/data/docker/harbor/data/registry/docker/registry/v2.origin/
+</code></pre><p>目标是迁移到 MinIO 的 <code>harbor</code> bucket 下：</p><pre><code class="language-text">harbor/docker/registry/v2/
+</code></pre><p>也就是说，最终 MinIO 里的对象路径应该是：</p><pre><code class="language-text">harbor/docker/registry/v2/blobs/...
+harbor/docker/registry/v2/repositories/...
+</code></pre><hr><h2 id="%E4%BA%8C%E3%80%81%E5%85%88%E7%A1%AE%E8%AE%A4-harbor-%E6%9C%AC%E5%9C%B0%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84">二、先确认 Harbor 本地目录结构</h2><p>Docker Registry 的正常目录结构大概是：</p><pre><code class="language-text">v2/
+  blobs/
+    sha256/
+      xx/
+        &lt;digest&gt;/
+          data
+  repositories/
+    &lt;project&gt;/
+      &lt;repo&gt;/
+        _manifests/
+        _layers/
+        _uploads/
+</code></pre><p>可以用下面命令确认本地 registry 数据是否完整：</p><pre><code class="language-bash">cd /data/docker/harbor/data/registry/docker/registry/v2.origin
+
+find . -type f -name data | head
+</code></pre><p>如果能看到类似：</p><pre><code class="language-text">./blobs/sha256/bc/bc3d715a65266231d160449965bd11afcb2d40fd5ea72292a786c89e466aca79/data
+./blobs/sha256/78/78c89655c96a950260b665a4f022baba4154aa41e5da9f9ceb9ecff59bd9d37/data
+</code></pre><p>说明 Harbor 的 blob 文件是正常的。</p><hr><h2 id="%E4%B8%89%E3%80%81%E4%B8%8D%E8%A6%81%E7%9B%B4%E6%8E%A5%E6%93%8D%E4%BD%9C-minio-%E5%BA%95%E5%B1%82-data-%E7%9B%AE%E5%BD%95">三、不要直接操作 MinIO 底层 data 目录</h2><p>一开始很容易误以为 MinIO 的 bucket 就是宿主机目录：</p><pre><code class="language-bash">/data/docker/minio/data/harbor/
+</code></pre><p>于是直接 <code>cp</code>、<code>mv</code> 或者在这个目录里改名，比如：</p><pre><code class="language-bash">mv v2.origin v2
+</code></pre><p>这不推荐。</p><p>MinIO 是对象存储，虽然底层看起来像目录，但正确操作应该通过 S3 API，也就是使用 <code>mc</code> 工具来做：</p><pre><code class="language-bash">mc mirror ...
+</code></pre><p>这样 MinIO 才能正确维护对象元数据、ETag、multipart 信息等。</p><hr><h2 id="%E5%9B%9B%E3%80%81%E9%85%8D%E7%BD%AE-mc-alias%EF%BC%9A%E5%90%8C%E6%9C%BA%E4%B8%80%E5%AE%9A%E4%B8%8D%E8%A6%81%E7%BB%95%E5%85%AC%E7%BD%91%E5%9F%9F%E5%90%8D">四、配置 mc alias：同机一定不要绕公网域名</h2><p>如果 Harbor 和 MinIO 在同一台机器上，或者 <code>mc</code> 就在 MinIO 宿主机上执行，不要这样配置：</p><pre><code class="language-bash">mc alias set minio https://s3.vlb.cn MINIO_ROOT_USER MINIO_ROOT_PASSWORD
+</code></pre><p>这会导致链路变成：</p><pre><code class="language-text">本机 -&gt; s3.vlb.cn -&gt; Caddy / 反代 -&gt; MinIO
+</code></pre><p>明明是同机迁移，却绕了一圈公网域名、HTTPS、反向代理，容易出现大文件上传中断、Content-Length 不匹配等问题。</p><p>正确做法是直接走本机 MinIO API：</p><pre><code class="language-bash">mc alias set minio http://127.0.0.1:9000 MINIO_ROOT_USER MINIO_ROOT_PASSWORD
+</code></pre><p>验证：</p><pre><code class="language-bash">mc ls minio
+mc ls minio/harbor
+</code></pre><hr><h2 id="%E4%BA%94%E3%80%81%E8%BF%81%E7%A7%BB%E5%91%BD%E4%BB%A4">五、迁移命令</h2><p>源目录：</p><pre><code class="language-bash">/data/docker/harbor/data/registry/docker/registry/v2.origin/
+</code></pre><p>目标路径：</p><pre><code class="language-bash">minio/harbor/docker/registry/v2/
+</code></pre><p>推荐命令：</p><pre><code class="language-bash">mc mirror --overwrite --retry --max-workers 1 --disable-multipart \
+  /data/docker/harbor/data/registry/docker/registry/v2.origin/ \
+  minio/harbor/docker/registry/v2/
+</code></pre><p>几个参数的作用：</p><pre><code class="language-text">--overwrite          覆盖目标端已有但不一致的对象
+--retry              失败时重试
+--max-workers 1      降低并发，避免大文件传输时磁盘或网络抖动
+--disable-multipart  禁用 multipart 上传，避免大 blob 分片上传异常
+</code></pre><p>如果 registry 里有超过 5GiB 的单个 blob，需要谨慎使用 <code>--disable-multipart</code>。迁移前可以检查一下：</p><pre><code class="language-bash">find /data/docker/harbor/data/registry/docker/registry/v2.origin \
+  -type f -name data -size +4900M -print
+</code></pre><p>如果没有输出，基本可以放心使用 <code>--disable-multipart</code>。</p><hr><h2 id="%E5%85%AD%E3%80%81%E9%81%87%E5%88%B0%E7%9A%84%E5%A4%A7%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E9%94%99%E8%AF%AF">六、遇到的大文件上传错误</h2><p>迁移过程中遇到过这个错误：</p><pre><code class="language-text">You did not provide the number of bytes specified by the Content-Length HTTP header.
+</code></pre><p>典型场景是上传 900MiB、1GiB、1.8GiB 这类大 blob 时，进度条已经到 100%，但最后报错。</p><p>原因通常不是 Harbor 数据坏了，而是上传链路中断或请求体不完整。常见触发因素：</p><pre><code class="language-text">1. mc alias 使用了 https://s3.vlb.cn，绕了 Caddy / 反代
+2. 大文件 multipart 上传过程中连接中断
+3. 并发太高，磁盘 IO 或 MinIO 压力过大
+4. 源目录和目标目录都在同一块盘上，读写压力大
+</code></pre><p>最终稳定方案是：</p><pre><code class="language-bash">mc alias set minio http://127.0.0.1:9000 MINIO_ROOT_USER MINIO_ROOT_PASSWORD
+
+mc mirror --overwrite --retry --max-workers 1 --disable-multipart \
+  /data/docker/harbor/data/registry/docker/registry/v2.origin/ \
+  minio/harbor/docker/registry/v2/
+</code></pre><hr><h2 id="%E4%B8%83%E3%80%81%E8%BF%81%E7%A7%BB%E5%90%8E%E9%AA%8C%E8%AF%81">七、迁移后验证</h2><p>先看目标路径：</p><pre><code class="language-bash">mc ls minio/harbor/docker/registry/v2/
+</code></pre><p>正常应该看到：</p><pre><code class="language-text">blobs/
+repositories/
+</code></pre><p>查看对象大小：</p><pre><code class="language-bash">mc du minio/harbor/docker/registry/v2/
+</code></pre><p>检查某个 blob 是否存在：</p><pre><code class="language-bash">mc stat minio/harbor/docker/registry/v2/blobs/sha256/ff/ff0d34418e9b0eb4d1f27a17df8df9f53f0f55356481b701483b10379821aa61/data
+</code></pre><p>如果返回对象大小、ETag、时间等信息，说明这个 blob 已经正确导入。</p><p>也可以对比源文件数量：</p><pre><code class="language-bash">find /data/docker/harbor/data/registry/docker/registry/v2.origin -type f | wc -l
+
+mc ls --recursive minio/harbor/docker/registry/v2/ | wc -l
+</code></pre><p>数量不一定完全一致，但不应该差太多。</p><hr><h2 id="%E5%85%AB%E3%80%81harbor-%E7%9A%84-s3-%E9%85%8D%E7%BD%AE">八、Harbor 的 S3 配置</h2><p>迁移后，Harbor 的 <code>harbor.yml</code> 需要指向 MinIO。</p><p>如果 MinIO bucket 是：</p><pre><code class="language-text">harbor
+</code></pre><p>对象路径是：</p><pre><code class="language-text">docker/registry/v2/...
+</code></pre><p>那么 Harbor 配置应该是：</p><pre><code class="language-yaml">storage_service:
+  s3:
+    accesskey: harbor_user
+    secretkey: harbor_password
+    region: us-east-1
+    regionendpoint: http://minio:9000
+    bucket: harbor
+    secure: false
+    v4auth: true
+    forcepathstyle: true
+    chunksize: 10485760
+    multipartcopychunksize: 33554432
+    multipartcopymaxconcurrency: 20
+    multipartcopythresholdsize: 33554432
+    rootdirectory: ""
+  redirect:
+    deactivate: true
+</code></pre><p>这里最关键的是：</p><pre><code class="language-yaml">bucket: harbor
+rootdirectory: ""
+</code></pre><p>不要写成：</p><pre><code class="language-yaml">rootdirectory: /
+</code></pre><p>也不要写成：</p><pre><code class="language-yaml">rootdirectory: /registry
+</code></pre><p>否则 Harbor 会去错误路径找 blob。</p><p>比如：</p><pre><code class="language-yaml">rootdirectory: /registry
+</code></pre><p>Harbor 会去找：</p><pre><code class="language-text">harbor/registry/docker/registry/v2/...
+</code></pre><p>但实际数据在：</p><pre><code class="language-text">harbor/docker/registry/v2/...
+</code></pre><p>这样就会出现镜像元数据存在，但 blob 找不到的问题。</p><hr><h2 id="%E4%B9%9D%E3%80%81harbor-%E5%92%8C-minio-%E5%90%8C%E6%9C%BA%E6%97%B6%EF%BC%8C%E4%B8%8D%E8%A6%81%E7%BB%95%E5%85%AC%E7%BD%91%E8%AE%BF%E9%97%AE">九、Harbor 和 MinIO 同机时，不要绕公网访问</h2><p>如果 Harbor 和 MinIO 都在同一台机器上，Harbor 不应该配置：</p><pre><code class="language-yaml">regionendpoint: https://s3.vlb.cn
+secure: true
+</code></pre><p>这样会绕公网域名和反向代理。</p><p>更推荐把 MinIO 加入 Harbor 的 Docker 网络，然后 Harbor 直接访问：</p><pre><code class="language-yaml">regionendpoint: http://minio:9000
+secure: false
+</code></pre><p>如果不想改 Docker 网络，也可以通过宿主机网关访问：</p><pre><code class="language-yaml">regionendpoint: http://minio.internal:9000
+secure: false
+</code></pre><p>并在 Harbor 的 <code>docker-compose.override.yml</code> 里给 registry 加：</p><pre><code class="language-yaml">services:
+  registry:
+    extra_hosts:
+      - "minio.internal:host-gateway"
+</code></pre><p>但最干净的方式还是让 MinIO 加入 Harbor 的 Docker 网络，并使用 Docker 内部 DNS：</p><pre><code class="language-text">registry 容器 -&gt; http://minio:9000
+</code></pre><hr><h2 id="%E5%8D%81%E3%80%81%E9%87%8D%E6%96%B0%E7%94%9F%E6%88%90-harbor-%E9%85%8D%E7%BD%AE">十、重新生成 Harbor 配置</h2><p>修改 <code>harbor.yml</code> 后，需要重新生成 Harbor 配置：</p><pre><code class="language-bash">cd /path/to/harbor
+
+./prepare
+docker compose up -d
+</code></pre><p>查看 registry 日志：</p><pre><code class="language-bash">docker compose logs -f registry
+</code></pre><p>测试登录：</p><pre><code class="language-bash">docker login hub.vlb.cn
+</code></pre><p>测试拉旧镜像：</p><pre><code class="language-bash">docker pull hub.vlb.cn/your-project/your-image:tag
+</code></pre><p>测试推新镜像：</p><pre><code class="language-bash">docker pull alpine:3.20
+docker tag alpine:3.20 hub.vlb.cn/test/alpine:3.20
+docker push hub.vlb.cn/test/alpine:3.20
+docker pull hub.vlb.cn/test/alpine:3.20
+</code></pre><hr><h2 id="%E5%8D%81%E4%B8%80%E3%80%81%E6%9C%80%E7%BB%88%E6%80%BB%E7%BB%93">十一、最终总结</h2><p>这次迁移的关键经验：</p><pre><code class="language-text">1. Harbor registry 的本地结构是 docker/registry/v2，不要迁错层级
+2. MinIO 底层 data 目录不要直接 mv/cp，当对象存储就应该走 S3 API
+3. mc alias 同机迁移必须用 http://127.0.0.1:9000，不要绕 s3.vlb.cn
+4. 大文件上传失败时，用 --max-workers 1 --disable-multipart --retry
+5. Harbor 的 rootdirectory 要和 MinIO 里的实际对象前缀完全一致
+6. Harbor 和 MinIO 同机部署时，Harbor 访问 MinIO 应走 Docker 内网或宿主机内网
+7. redirect.deactivate 建议开启，避免 Docker 客户端被重定向到内部 MinIO 地址
+</code></pre><p>最终稳定迁移命令：</p><pre><code class="language-bash">mc alias set minio http://127.0.0.1:9000 MINIO_ROOT_USER MINIO_ROOT_PASSWORD
+
+mc mirror --overwrite --retry --max-workers 1 --disable-multipart \
+  /data/docker/harbor/data/registry/docker/registry/v2.origin/ \
+  minio/harbor/docker/registry/v2/
+</code></pre><p>最终 Harbor S3 关键配置：</p><pre><code class="language-yaml">storage_service:
+  s3:
+    regionendpoint: http://minio:9000
+    bucket: harbor
+    rootdirectory: ""
+    secure: false
+    forcepathstyle: true
+  redirect:
+    deactivate: true
+</code></pre><p>一句话总结：<strong>Harbor 迁移到 MinIO，不难，难的是路径前缀和传输链路；路径要对，rootdirectory 要对，同机传输不要绕公网。</strong></p>
+</div>
+</article>
+<nav class="post-nav"><span></span><a href="/blog/">文章列表</a><a href="/blog/hello-world/">Hello World →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

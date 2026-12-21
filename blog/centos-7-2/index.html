@@ -1,0 +1,249 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>从零到壹-Centos7.2 · Helibin</title><meta name="description" content="&gt; 查看系统版本
+
+
+cat /etc/os-release
+
+
+&gt; 查看当前IP
+
+
+sudo yum install curl # 安装curl（已安跳过）
+curl ip.cn
+
+
+&gt; 修改计算机名
+
+
+hostnamectl status
+hostnamectl set-hostname --static 
+退">
+<link rel="canonical" href="https://helibin.com/blog/centos-7-2/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>从零到壹-Centos7.2</h1>
+<div class="post-meta"><time datetime="2017-08-31">2017-08-31</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">查看系统版本</a></li><li><a href="#sec-2">查看当前IP</a></li><li><a href="#sec-3">修改计算机名</a></li><li><a href="#sec-4">新建用户</a></li><li><a href="#sec-5">netstat命令</a></li><li><a href="#sec-6">htop</a></li><li><a href="#sec-7">redis</a></li><li><a href="#sec-8">mariadb</a></li><li><a href="#sec-9">mysql</a></li><li><a href="#sec-10">时间</a></li><li><a href="#sec-11">同步时间（ntp）</a></li><li><a href="#sec-12">网络配置</a></li><li><a href="#sec-13">ip</a></li><li><a href="#sec-14">SELinux 服务</a></li><li><a href="#sec-15">SSH配置</a></li><li><a href="#sec-16">防ping设置</a></li><li><a href="#sec-17">killall</a></li><li><a href="#sec-18">防火墙配置</a></li><li><a href="#sec-19">定时任务</a></li><li><a href="#sec-20">文件传输</a></li><li><a href="#sec-21">删除文件指定行</a></li><li><a href="#sec-22">添加用户到组</a></li></ol></nav>
+<div class="post-body">
+<!--kg-card-begin: markdown--><h2 id="sec-1">
+<h2>查看系统版本</h2>
+</h2>
+<pre><code>cat /etc/os-release
+</code></pre>
+<h2 id="sec-2">
+<p>查看当前IP</p>
+</h2>
+<pre><code>sudo yum install curl # 安装curl（已安跳过）
+curl ip.cn
+</code></pre>
+<h2 id="sec-3">
+<p>修改计算机名</p>
+</h2>
+<pre><code>hostnamectl status
+hostnamectl set-hostname --static &lt;xx计算机名xx&gt;
+退出登录生效
+</code></pre>
+<h2 id="sec-4">
+<p>新建用户</p>
+</h2>
+<pre><code>sudo useradd -d /home/&lt;要创建的用户主目录&gt; -m &lt;要创建的用户名&gt; -s /bin/bash
+</code></pre>
+<h2 id="sec-5">
+<p>netstat命令</p>
+</h2>
+<pre><code>安装：sudo yum install net-tools
+使用：sudo netstat -lntp
+</code></pre>
+<h2 id="sec-6">
+<p>htop</p>
+</h2>
+<pre><code>安装：
+    sudo yum install epel-release -y
+    sudo yum install htop -y
+使用：htop
+</code></pre>
+<h2 id="sec-7">
+<p>redis</p>
+</h2>
+<pre><code>安装：sudo yum install redis -y
+使用：
+    sudo systemctl status|start|restart|stop|enable|disable redis #状态|#启动|#重启|#停止|#开机自启|#禁止开机自启
+    redis-cli -n &lt;指定数据库&gt; #连接到指定数据库
+</code></pre>
+<h2 id="sec-8">
+<p>mariadb</p>
+</h2>
+<pre><code>安装：sudo yum install mariadb-server mariadb-client
+使用：
+    sudo systemctl status|start|restart|stop|enable|disable mariadb #状态|#启动|#重启|#停止|#开机自启|#禁止开机自启
+</code></pre>
+<h2 id="sec-9">
+<p>mysql</p>
+</h2>
+<pre><code>安装：
+    sudo yum install wget -y
+    sudo wget -i http://dev.mysql.com/get/mysql57-community-release-el7-7.noarch.rpm
+    sudo yum install mysql-community-server -y
+    sudo systemctl status|start|restart|stop|enable|disable mysql.service #状态|#启动|#重启|#停止|#开机自启|#禁止开机自启
+</code></pre>
+<h2 id="sec-10">
+<p>时间</p>
+</h2>
+<pre><code>date #查看当前时间
+timedatectl #查看所有时间（GMT、UTC、CST、DST）
+</code></pre>
+<h2 id="sec-11">
+<p>同步时间（ntp）</p>
+</h2>
+<pre><code>安装：sudo yum install ntp
+使用：
+    sudo ntpdate -u cn.pool.ntp.org #同步时间
+    sudo ntpq -p #查看同步情况
+</code></pre>
+<h2 id="sec-12">
+<p>网络配置</p>
+</h2>
+<pre><code>sudo nmcli d #查看网络状态
+sudo nmtui #网络管理器UI界面
+sudo systemctl restart network #重启网络服务
+</code></pre>
+<h2 id="sec-13">
+<p>ip</p>
+</h2>
+<pre><code>ip ad #查看ip信息（ifconfig）
+</code></pre>
+<h2 id="sec-14">
+<p>SELinux 服务</p>
+</h2>
+<pre><code>sestatus #查看状态
+禁用：
+    sudo vi /etc/selinux/config
+    # SELINUX=enforcing
+    SELINUX=disabled
+</code></pre>
+<h2 id="sec-15">
+<p>SSH配置</p>
+</h2>
+<pre><code>sudo vim /etc/ssh/sshd_config
+#删除
+Port 22
+#增加
+Port &lt;要改的端口&gt;
+
+UseDNS no
+# 禁用root登录
+
+# PermitRootLogin yes
+PermitRootLogin no
+# PasswordAuthentication yes
+PasswordAuthentication no
+</code></pre>
+<h2 id="sec-16">
+<p>防ping设置</p>
+</h2>
+<pre><code># 临时生效，重启失效
+# 禁Ping
+echo 1 | sudo tee /proc/sys/net/ipv4/icmp_echo_ignore_all
+# 开启ping
+echo 0 | sudo tee /proc/sys/net/ipv4/icmp_echo_ignore_all
+
+# 永久生效
+# 修改配置文件/etc/sysctl.conf
+vim /etc/sysctl.conf
+net.ipv4.icmp_echo_ignore_all=1
+</code></pre>
+<h2 id="sec-17">
+<p>killall</p>
+</h2>
+<pre><code>安装：yum install psmisc
+使用：killall python
+参考：https://my.oschina.net/zhangxu0512/blog/383297
+</code></pre>
+<h2 id="sec-18">
+<p>防火墙配置</p>
+</h2>
+<pre><code>安装：sudo yum install firewall iptables
+使用：sudo systemctl status/start/stop firewalld.service
+安装：sudo yum install iptables-services
+使用：sudo systemctl status/start/stop iptables
+
+# iptables 规则 （/etc/sysconfig/iptables）
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+-A INPUT -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A INPUT -p icmp -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -p tcp -m state --state NEW -m tcp --dport 22 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp --dport 80  -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-host-prohibited
+-A FORWARD -j REJECT --reject-with icmp-host-prohibited
+COMMIT
+</code></pre>
+<h2 id="sec-19">
+<p>定时任务</p>
+</h2>
+<pre><code>crontab -e
+# *  *　*　*　*　 command
+# 分 时 日 月 周  命令
+
+# 第20分钟同步时间
+*/20 * * * * /sbin/ntpdate pool.ntp.org &gt; /dev/null 2&gt;&amp;1
+
+# 第月1号更新更新
+* * 1 * * /usr/local/python/bin/certbot renew --renew-hook &quot;/etc/init.d/nginx reload&quot;
+
+# 第天0点重启shadowsocks服务
+0 0 * * * /usr/bin/supervisorctl restart shadowsocks
+</code></pre>
+<h2 id="sec-20">
+<p>文件传输</p>
+</h2>
+<pre><code>scp [-P port] &lt;remote_username&gt;@&lt;remote_ip&gt;:&lt;remote_folder&gt; &lt;local_folder&gt;
+
+例：
+    scp -P 60222 root@helibin.com:/tmp/test.txt ~/tmp
+</code></pre>
+<h2 id="sec-21">
+<p>删除文件指定行</p>
+</h2>
+<pre><code>sed -e '/abc/d'  a.txt   // 删除a.txt中含&quot;abc&quot;的行，但不改变a.txt文件本身，操作之后的结果在终端显示
+ 
+sed -e '/abc/d'  a.txt  &gt; a.log   // 删除a.txt中含&quot;abc&quot;的行，将操作之后的结果保存到a.log
+ 
+sed '/abc/d;/efg/d' a.txt &gt; a.log    // 删除含字符串&quot;abc&quot;或“efg&quot;的行，将结果保存到a.log
+
+例：
+sed -e '/binsten.com/d' ~/.ssh/known_hosts &gt; ~/.ssh/known_hosts
+</code></pre>
+<h2 id="sec-22">
+<p>添加用户到组</p>
+</h2>
+<pre><code>usermod -aG &lt;分组名&gt; &lt;用户名&gt;
+
+例：usermod -aG runtime root
+</code></pre>
+<!--kg-card-end: markdown-->
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/fang-huang-jue-jue-bushe/">← 仿徨，决绝不舍</a><a href="/blog/">文章列表</a><a href="/blog/vassonic/">腾讯开源高性能 Hybrid 框架 VasSonic →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

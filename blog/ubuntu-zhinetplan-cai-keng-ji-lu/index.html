@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>Ubuntu之netplan踩坑记录 · Helibin</title><meta name="description" content="背景
+本机用vmware安装虚机Ubuntu 20.04，添加2张网卡，一张外网使用（nat），一张内网使用(host),
+结果所有流量走host那张网卡，导致外网不通，经过一系列查询资料及折腾终于解决，现记录之。
+
+&gt; 常用命令
+# 网络配置生效
+netplay apply
+
+# 查看路由
+ip route show">
+<link rel="canonical" href="https://helibin.com/blog/ubuntu-zhinetplan-cai-keng-ji-lu/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>Ubuntu之netplan踩坑记录</h1>
+<div class="post-meta"><time datetime="2021-11-14">2021-11-14</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#%E6%96%B9%E6%A1%88%E4%B8%80-%E5%88%A0%E9%99%A4%E9%BB%98%E8%AE%A4%E8%B7%AF%E7%94%B1">方案一: 删除默认路由</a></li><li><a href="#%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%9A%E4%BF%AE%E6%94%B9netplan%E9%85%8D%E7%BD%AE%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89">方案二：修改netplan配置（推荐）</a></li></ol></nav>
+<div class="post-body">
+<h1 id="%E8%83%8C%E6%99%AF">背景</h1><p>本机用vmware安装虚机Ubuntu 20.04，添加2张网卡，一张外网使用（nat），一张内网使用(host), 结果所有流量走host那张网卡，导致外网不通，经过一系列查询资料及折腾终于解决，现记录之。</p><blockquote>常用命令</blockquote><pre><code># 网络配置生效
+netplay apply
+
+# 查看路由
+ip route show
+
+# 删除路由
+ip route del default via x.x.x.1
+例: ip route del default via 192.168.56.1
+
+# dns配置查看
+resolvectl dns
+</code></pre><blockquote>环境</blockquote><pre><code>虚拟机: VMware Fusion 12
+系统: Ubuntu 20.04 LTS
+网卡1:
+    名称: enps33
+    类型: nat
+    网关: 192.168.65.1
+网卡2:
+    名称: enps34
+    类型: host
+    网关: 192.168.56.1
+</code></pre><h2 id="%E6%96%B9%E6%A1%88%E4%B8%80-%E5%88%A0%E9%99%A4%E9%BB%98%E8%AE%A4%E8%B7%AF%E7%94%B1">方案一: 删除默认路由</h2><ul><li>临时方案<br>ip route del default via 192.168.56.1</li><li>持久方案<br>加入开机自启</li></ul><pre><code>sudo tee /etc/rc.local&lt;&lt;EOF
+#!/bin/sh
+  
+ip route del default via 192.168.56.1
+EOF
+</code></pre><h2 id="%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%9A%E4%BF%AE%E6%94%B9netplan%E9%85%8D%E7%BD%AE%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89">方案二：修改netplan配置（推荐）</h2><p>关键点在于metric的值，如果是DHCP方式需要dhcp4-overrides覆盖下，具体参考如下配置<br>cat /etc/netplan/00-installer-config.yaml</p><pre><code>network:
+  version: 2
+  ethernets:
+    ens33-:
+      dhcp4: true
+      dhcp4-overrides:
+        route-metric: 50 # 路由优先级，越小优先级越高
+    ens33: # nat网卡
+      optional: true
+      dhcp4: false
+      addresses:
+        - 192.168.65.102/24
+      nameservers:
+        addresses:
+          - 192.168.65.2
+      routes:
+      - to: 0.0.0.0/0
+        via: 192.168.65.2
+        metric: 50 # 路由优先级，越小优先级越高
+        
+    ens34: # host网卡
+      optional: true # 系统启动不用等待网络接口完全激活
+      dhcp4: false
+      addresses:
+        - 192.168.56.102/24
+      routes:
+      - to: 0.0.0.0/0
+        via: 192.168.56.1
+        metric: 100
+</code></pre><p>ip route show</p><pre><code>default via 192.168.65.2 dev ens33 proto static metric 50 
+default via 192.168.56.1 dev ens34 proto static metric 100 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+192.168.56.0/24 dev ens34 proto kernel scope link src 192.168.56.102 
+192.168.65.0/24 dev ens33 proto kernel scope link src 192.168.65.102
+</code></pre><p>ping qq.com 成功<br>ping 192.168.56.1 成功</p>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/docker-jidockercompose-an-zhuang-ji-shi/">← docker及docker-compose安装及使用</a><a href="/blog/">文章列表</a><a href="/blog/dao-zha-ping-xian-shu-ju-xia-fa/">道闸屏显数据下发（crc16校验） →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

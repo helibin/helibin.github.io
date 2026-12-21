@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>ES6/7/8异步实例 · Helibin</title><meta name="description" content="&gt; ES5写法
+
+
+function es5() {
+  setTimeout(function () {
+    console.log(&#x27;es5 111&#x27;);
+    setTimeout(() =&gt; {
+      console.log(&#x27;es5 222&#x27;)
+    }, 111);
+  }, 1111)
+}
+">
+<link rel="canonical" href="https://helibin.com/blog/es6-7-8/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>ES6/7/8异步实例</h1>
+<div class="post-meta"><time datetime="2018-01-13">2018-01-13</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">ES5写法</a></li><li><a href="#sec-2">ES6/7/8 写法</a></li><li><a href="#sec-3">ES6 then用法</a></li><li><a href="#sec-4">ES7 async用法</a></li><li><a href="#sec-5">执行</a></li></ol></nav>
+<div class="post-body">
+<!--kg-card-begin: markdown--><h2 id="sec-1">
+<h2>ES5写法</h2>
+</h2>
+<pre><code class="language-javascript">function es5() {
+  setTimeout(function () {
+    console.log('es5 111');
+    setTimeout(() =&gt; {
+      console.log('es5 222')
+    }, 111);
+  }, 1111)
+}
+</code></pre>
+<h2 id="sec-2">
+<p>ES6/7/8 写法</p>
+</h2>
+<pre><code class="language-javascript">let pro1 = () =&gt; {
+  return new Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      resolve('es6/7/8 111')
+    }, 1111);
+  })
+}
+let pro2 = () =&gt; {
+  return new Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      resolve('es6/7/8 222')
+    }, 111);
+  })
+}
+</code></pre>
+<h2 id="sec-3">
+<p>ES6 then用法</p>
+</h2>
+<pre><code class="language-javascript">let es6 = () =&gt; {
+  pro1().then(d =&gt; {
+    console.log(d, 'd1,,,')
+    return 111
+  }).then(d =&gt; {
+    console.log(d, 'd2,,,')
+    return pro2()
+  }).then(d =&gt; {
+    console.log(d, 'd3,,,')
+  }).catch(ex =&gt; {
+    console.log(ex, 'es6 ex,,,')
+  })
+}
+</code></pre>
+<h2 id="sec-4">
+<p>ES7 async用法</p>
+</h2>
+<pre><code class="language-javascript">let es7 = async() =&gt; {
+  let t1 = null
+  let t2 = null
+  try{
+    t1 = await pro1()
+    console.log(t1, 't1,,,')
+    t2 = await pro2()
+    console.log(t2, 't2,,,')
+  } catch(ex) {
+    console.log(ex, 'es7 ex,,,')
+  }
+}
+</code></pre>
+<h2 id="sec-5">
+<p>执行</p>
+</h2>
+<ul>
+<li>
+<p>es5()<br>
+<img src="/blog/images/2018/01/missing.svg" alt="QQ20180113-143736@2x" loading="lazy"></p>
+</li>
+<li>
+<p>es6()<br>
+<img src="/blog/images/2018/01/missing.svg" alt="QQ20180113-143811@2x" loading="lazy"></p>
+</li>
+<li>
+<p>es7()<br>
+<img src="/blog/images/2018/01/missing.svg" alt="QQ20180113-143832@2x" loading="lazy"></p>
+</li>
+</ul>
+<pre><code></code></pre>
+<!--kg-card-end: markdown-->
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/cong-ling-dao-yi/">← GIT-从零到壹</a><a href="/blog/">文章列表</a><a href="/blog/2018/">2018！不再迷茫。 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

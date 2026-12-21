@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>虚拟环境 · Helibin</title><meta name="description" content="virtualenv
+
+ * 安装
+
+pip install virtualenv
+
+
+ * 环境变量
+
+编辑~/.bash_profile，追加
+
+# virtualenvwrapper
+if [ -f /usr/local/bin/virtualenvwrapper.sh ]; then
+   export WOR">
+<link rel="canonical" href="https://helibin.com/blog/xu-ni-huan-jing/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>虚拟环境</h1>
+<div class="post-meta"><time datetime="2020-09-23">2020-09-23</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">virtualenv</a></li></ol></nav>
+<div class="post-body">
+<h2 id="sec-1">virtualenv</h2><ul><li>安装</li></ul><pre><code class="language-text">pip install virtualenv
+</code></pre><ul><li>环境变量</li></ul><p>编辑~/.bash_profile，追加</p><pre><code class="language-text"># virtualenvwrapper
+if [ -f /usr/local/bin/virtualenvwrapper.sh ]; then
+   export WORKON_HOME=~/.virtualenvs
+   export VIRTUALENVWRAPPER_PYTHON=/usr/local/bin/python
+   source /usr/local/bin/virtualenvwrapper.sh
+fi
+</code></pre><p>virtualenvwrapper</p><ul><li>安装</li></ul><pre><code class="language-text">pip install virtualenvwrapper
+</code></pre><ul><li>常用命令</li></ul><pre><code class="language-text">mkvirtualenv project_env # 创建
+rmvirtualenv project_env # 删除
+lsvirtualenv # 列举所有的环境。
+cdvirtualenv # 导航到当前激活的虚拟环境的目录中，比如说这样您就能够浏览它的 site-packages。
+cdsitepackages # 和上面的类似，但是是直接进入到 site-packages 目录中。
+lssitepackages # 显示 site-packages 目录中的内容。
+</code></pre><ul><li>切换</li></ul><pre><code class="language-text">workon [project_env]
+</code></pre>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/dao-zha-ping-xian-shu-ju-xia-fa/">← 道闸屏显数据下发（crc16校验）</a><a href="/blog/">文章列表</a><a href="/blog/docker-cong-ling-dao-yi/">Docker从零到壹 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

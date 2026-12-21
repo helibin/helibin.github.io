@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>Docker从零到壹 · Helibin</title><meta name="description" content="什么是docker？
+
+balabala...﻿​
+macGUI客户端下载：https://download.docker.com/mac/stable/Docker.dmg
+windwosGUI客户端下载: 
+https://download.docker.com/win/stable/Docker%20Deskto">
+<link rel="canonical" href="https://helibin.com/blog/docker-cong-ling-dao-yi/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>Docker从零到壹</h1>
+<div class="post-meta"><time datetime="2020-09-18">2020-09-18</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">什么是docker？</a></li><li><a href="#sec-2">使用docker前置条件</a></li></ol></nav>
+<div class="post-body">
+<h2 id="sec-1">什么是docker？</h2><p>balabala...﻿​<br>macGUI客户端下载：<a href="https://download.docker.com/mac/stable/Docker.dmg">https://download.docker.com/mac/stable/Docker.dmg</a><br>windwosGUI客户端下载: <a href="https://download.docker.com/win/stable/Docker%20Desktop%20Installer.exe">https://download.docker.com/win/stable/Docker%20Desktop%20Installer.exe</a><br>kitematic客户端下载: <a href="https://download.docker.com/kitematic/Kitematic-Mac.zip">https://download.docker.com/kitematic/Kitematic-Mac.zip</a></p><h2 id="sec-2">使用docker前置条件</h2><pre><code class="language-text">Docker requires a 64-bit OS and version 3.10 or higher of the Linux kernel.
+// 翻译：docker 需要64位操作系统 并且linux内核大于或等于3.10
+</code></pre><p>安装</p><pre><code class="language-text">curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+</code></pre><p>配置Docker加速器</p><pre><code class="language-text"># Docker中国镜像
+修改 /etc/docker/daemon.json 文件并添加上 registry-mirrors 键值：
+{
+    "registry-mirrors": [
+        "https://registry.docker-cn.com",
+        "https://docker.mirrors.ustc.edu.cn"
+    ]
+}
+
+# daocloud加速
+curl -sSL https://get.daocloud.io/daotools/set_mirror.sh | sh -s http://f1361db2.m.daocloud.io
+</code></pre><p>启动</p><pre><code class="language-text">sudo systemctl start docker
+sudo systemctl enable docker.service // 开机自启
+</code></pre><p>使用</p><pre><code class="language-text">sudo groupadd docker // 增加docker组
+sudo gpasswd -a $USER docker // 将当前用户加入到docker的用户组中
+sudo newgrp docker // 更新docker用户组
+docker run --rm hello-world // 验证是否成功安装
+</code></pre><p>卸载</p><pre><code class="language-text">sudo yum remove docker*
+sudo rm -rf /var/lib/docker
+</code></pre><p>使用</p><pre><code class="language-text">下载docker镜像：
+docker pull &lt;image-name&gt;
+创建docker:
+docker run &lt;image-name&gt;
+例：docker run -d -p 27017:27017 --name mongo mongo
+管理docker：
+docker ps # 查看 
+docker stop &lt;NAMES|ID&gt; #停止某个容器
+docker start &lt;NAMES|ID&gt; #启动某个容器
+docker restart &lt;NAMES|ID&gt; #重启某个容器
+docker kill &lt;NAMES|ID&gt; #杀掉某个容器
+
+查看docker镜像：
+docker images
+
+进入容器
+docker exec -it &lt;运行的容器ID&gt; sh
+</code></pre><p>Alpine容器安装软件</p><pre><code class="language-text">apk add --update curl
+</code></pre>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/xu-ni-huan-jing/">← 虚拟环境</a><a href="/blog/">文章列表</a><a href="/blog/wai-jie-jin-qian-yuan-ze/">外借金钱原则 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>微信小游戏-跳一跳 · Helibin</title><meta name="description" content="2017-12-29下午，微信推出了小游戏，仅过了一天，其中跳一跳小游戏就火遍大江南北，朋友圈各种霸屏。
+
+遗憾的是我的手机进水了，修好已经是后话了。为了登上朋友排行榜首，我也是戳了一下午屏幕，最终没能上榜。闲来无事逛技术论坛，发现已经有大神用程序
+[https://github.com/wangshub/wechat">
+<link rel="canonical" href="https://helibin.com/blog/wechat-jump-game/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>微信小游戏-跳一跳</h1>
+<div class="post-meta"><time datetime="2018-01-03">2018-01-03</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">硬件要求</a></li><li><a href="#sec-2">环境要求</a></li><li><a href="#sec-3">步骤</a></li></ol></nav>
+<div class="post-body">
+<!--kg-card-begin: markdown--><p>2017-12-29下午，微信推出了小游戏，仅过了一天，其中跳一跳小游戏就火遍大江南北，朋友圈各种霸屏。</p>
+<p>遗憾的是我的手机进水了，修好已经是后话了。为了登上朋友排行榜首，我也是戳了一下午屏幕，最终没能上榜。闲来无事逛技术论坛，发现已经有大神用<a href="https://github.com/wangshub/wechat_jump_game">程序</a>实现自动跳，也是，能用程序解决的问题何必消耗人工。前人栽树，后人乘凉，以下是“乘凉”的正确姿势：</p>
+<h2 id="sec-1">
+<h2>硬件要求</h2>
+</h2>
+<pre><code>android手机一部
+数据线一根
+mac电脑一台
+</code></pre>
+<h2 id="sec-2">
+<p>环境要求</p>
+</h2>
+<pre><code>homebrew
+python
+pip
+virtualenv
+adb
+</code></pre>
+<h2 id="sec-3">
+<p>步骤</p>
+</h2>
+<ol>
+<li>进入手机开发者模式，开启USB调试和安全调试，连接电脑</li>
+<li>安装adb<pre><code>brew cask install android-platform-tools
+</code></pre>
+</li>
+<li>测试手机连接状态<pre><code>adb devices
+</code></pre>
+</li>
+<li>安装virtualenv<pre><code>brew install virtualenv
+</code></pre>
+</li>
+<li>拉取代码<pre><code>git clone git@github.com:wangshub/wechat_jump_game.git ~/wechat_jump_game
+</code></pre>
+</li>
+<li>初始化python虚拟环境<pre><code>virtualevn ~/wechat_jump_game
+cd ~/wechat_jump_game
+source bin/activate
+python -V
+pip -V
+pip install -r requirements.txt
+</code></pre>
+</li>
+<li>打开跳一跳游戏并点击开始游戏<br>
+<img src="/blog/images/2018/01/missing.svg" alt="Screenshot_2018-01-03-13-49-56-374-1" loading="lazy"></li>
+<li>运行自动跳一跳脚本<pre><code>python wechat_jump_auto.py
+</code></pre>
+</li>
+</ol>
+<p>不出意外，手机上的跳一跳游戏会自动跳起来</p>
+<!--kg-card-end: markdown-->
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/2018/">← 2018！不再迷茫。</a><a href="/blog/">文章列表</a><a href="/blog/fang-huang-jue-jue-bushe/">仿徨，决绝不舍 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

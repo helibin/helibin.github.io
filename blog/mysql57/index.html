@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>MySql-5.7 · Helibin</title><meta name="description" content="取消密码强度限制
+
+[mysqld]
+# 密码策略强度（LOW|MEDIUM|STRONG）
+validate_password_policy=LOW
+# 密码长度
+validate_password_length=1
+# 密码包含混合字母个数
+validate_password_mixed_case_count=0
+">
+<link rel="canonical" href="https://helibin.com/blog/mysql57/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>MySql-5.7</h1>
+<div class="post-meta"><time datetime="2020-01-02">2020-01-02</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#sec-1">取消密码强度限制</a></li></ol></nav>
+<div class="post-body">
+<h2 id="sec-1">取消密码强度限制</h2><pre><code class="language-text">[mysqld]
+# 密码策略强度（LOW|MEDIUM|STRONG）
+validate_password_policy=LOW
+# 密码长度
+validate_password_length=1
+# 密码包含混合字母个数
+validate_password_mixed_case_count=0
+# 密码包含数字个数
+validate_password_number_count=0
+# 密码包含特殊字符个数
+validate_password_special_char_count=0
+# 密码过期时间
+default_password_lifetime=0
+</code></pre><p>数据目录更改</p><pre><code class="language-text">1.停止mysql服务
+    systemctl stop mysqld
+2.修改mysql配置文件
+    sudo vim /etc/my.cnf
+    #删除
+    datadir=/var/lib/mysql
+    socket=/var/lib/mysql/mysql.sock
+    #增加
+    datadir=/data/db/mysql
+    socket=/data/db/mysql/mysql.sock
+3.建立新数据目录并授权
+    sudo mkdir /data/db/mysql -p
+    sudo chown -R mysql:mysql /data/db/mysql
+    sudo chmod 751 /data/db/mysql
+4.清理日志
+    sudo touch /var/log/mysqld.log
+    sudo echo '' &gt; /var/log/mysqld.log
+    sudo chmod 640 /var/log/mysqld.log
+5.基础数据初始化
+    sudo /usr/sbin/mysqld --initialize --user=mysql --explicit_defaults_for_timestamp
+6.启动mysql服务
+    systemctl start mysqld
+7.关闭SELINUX（可选）
+    sestatus #查看SELINUX状态
+    sudo vi /etc/selinux/config
+    #删除
+    SELINUX=enforcing
+    #增加
+    SELINUX=disabled
+    sudo reboot
+8.建立mysql.socket软链接
+    sudo ln -s /data/db/mysql/mysql.sock /var/lib/mysql/mysql.sock
+9.获取root临时密码
+    sudo cat /var/log/mysqld.log | grep 'temporary password'
+</code></pre>
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/homebrew/">← homebrew</a><a href="/blog/">文章列表</a><a href="/blog/macos-jing-pin-ruan-jian/">macOS精品软件 →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>

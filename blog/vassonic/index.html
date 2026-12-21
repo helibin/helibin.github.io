@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/helibin.css"><link rel="stylesheet" href="/blog/blog.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+<title>腾讯开源高性能 Hybrid 框架 VasSonic · Helibin</title><meta name="description" content="VasSonic: A Lightweight And High-performance Hybrid Framework
+ 
+
+VasSonic is a lightweight and high-performance Hybrid framework developed by
+tencent VAS team, ">
+<link rel="canonical" href="https://helibin.com/blog/vassonic/">
+</head><body><header><a class="brand" href="/">Helibin.</a><button id="menu" aria-label="打开导航" aria-expanded="false">☰</button><nav id="nav"><a href="/">首页</a><a href="#work">技术作品</a><a href="#skills">技术能力</a><a href="/ai-engineering/">AI 工程</a><a href="/infrastructure/">DevOps</a><a href="/career/">经历</a><a href="/blog/">文章</a><a href="/about/">关于我</a><a class="contact" href="/about/#contact">联系合作</a><button id="theme" aria-label="切换主题">◐</button></nav></header><main class="post-wrap">
+<article>
+<div class="post-head">
+<h1>腾讯开源高性能 Hybrid 框架 VasSonic</h1>
+<div class="post-meta"><time datetime="2017-08-29">2017-08-29</time> · 迁移自 彬仔博客</div>
+</div>
+<nav class="toc" aria-label="文章目录"><div class="toc-title">目录</div><ol><li><a href="#vassonicalightweightandhighperformancehybridframework">VasSonic: A Lightweight And High-performance Hybrid Framework</a></li><li class="toc-sub"><a href="#beforevsafterusingvassonic">Before VS After Using VasSonic</a></li><li><a href="#gettingstarted">Getting started</a></li><li><a href="#demodownloads">Demo Downloads</a></li><li><a href="#support">Support</a></li><li><a href="#contributing">Contributing</a></li><li><a href="#license">License</a></li><li><a href="#theend">The End</a></li></ol></nav>
+<div class="post-body">
+<!--kg-card-begin: markdown--><h2 id="vassonicalightweightandhighperformancehybridframework">VasSonic: A Lightweight And High-performance Hybrid Framework</h2>
+<p align="center">
+  <img alt="logo" src="https://raw.githubusercontent.com/Tencent/VasSonic/master/assets/logo.png"/>
+</p>
+<p>VasSonic is a lightweight and high-performance Hybrid framework developed by tencent VAS team,  which is intended to speed up the first screen of websites working on Android and iOS platform.<br>
+Not only does VasSonic supports the static or dynamic websites which are rendered by server, but it is also compatible with web offline resource perfectly.</p>
+<p>VasSonic uses custom url connection instead of original network connection to request the index html, so it can request resource in advance or parallel to avoid waiting for the view initialization.<br>
+In this parallel case, VasSonic can read and render partial data by WebKit or Blink kernel without spending too much time waiting for the end of data stream.</p>
+<p>VasSonic can cache html cleverly according to VasSonic Specification obeyed by client and server.<br>
+VasSonic Specification specify template and data by inserting different comment anchor, templates are bigger parts of html which stay the same or changed rarely , in contradiction data, which is the smaller and constantly change part of html.<br>
+According to this, VasSonic request less data by incremental updating templates and data, the websites are faster and feel more like native application.<br>
+In conclusion, VasSonic effectively enhance the user experience and increase click rate, retention rate and other indicators.</p>
+<p>Sonic is called for short in project.</p>
+<h3 id="beforevsafterusingvassonic">Before VS After Using VasSonic</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:center">Pic 1: Before Using VasSonic</th>
+<th style="text-align:center">Pic 2: After Using VasSonic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><img src="https://raw.githubusercontent.com/Tencent/VasSonic/master/assets/20170705120005424.gif" alt="default mode" loading="lazy"></td>
+<td style="text-align:center"><img src="https://raw.githubusercontent.com/Tencent/VasSonic/master/assets/20170705120029897.gif" alt="VasSonic mode" loading="lazy"></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gettingstarted">Getting started</h2>
+<p><a href="https://github.com/Tencent/VasSonic/blob/master/sonic-android/README.md">Getting started with Android</a></p>
+<p><a href="https://github.com/Tencent/VasSonic/blob/master/sonic-iOS/README.md">Getting started with iOS</a></p>
+<p><a href="https://github.com/Tencent/VasSonic/blob/master/sonic-nodejs/README.md">Getting started with Node.js</a></p>
+<p><a href="https://github.com/Tencent/VasSonic/blob/master/sonic-php/README.md">Getting started with PHP</a></p>
+<h2 id="demodownloads">Demo Downloads</h2>
+<ol>
+<li><a href="https://github.com/Tencent/VasSonic/releases/tag/1.0">Here</a> are the sample demo for Android and iOS.</li>
+</ol>
+<h2 id="support">Support</h2>
+<p>Any problem?</p>
+<ol>
+<li>
+<p>Learn more from the following sample.<br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-android/sample">Android sample</a><br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-iOS/SonicSample">iOS sample</a><br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-nodejs">Node.js sample</a><br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-php/sample">PHP sample</a></p>
+</li>
+<li>
+<p>Read the following source code<br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-android/sdk">Android source code</a><br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-iOS/Sonic">iOS source code</a><br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-nodejs">Node.js source code</a><br>
+<a href="https://github.com/Tencent/VasSonic/tree/master/sonic-php/sdk">PHP source code</a></p>
+</li>
+<li>
+<p>Read the <a href="https://github.com/Tencent/VasSonic/wiki">wiki</a> for help.</p>
+</li>
+<li>
+<p>Contact <a href="https://jq.qq.com/?_wv=1027&amp;k=4EaxB4K">us</a> or scan QR code for help.</p>
+</li>
+</ol>
+<h2 id="contributing">Contributing</h2>
+<p>For more information about contributing issues or pull requests, see our <a href="https://github.com/Tencent/VasSonic/blob/master/CONTRIBUTING.md">VasSonic Contributing Guide</a>.</p>
+<h2 id="license">License</h2>
+<p>VasSonic is under the BSD license. See the <a href="https://github.com/Tencent/VasSonic/blob/master/LICENSE">LICENSE</a> file for details.</p>
+<h2 id="theend">The End</h2>
+<p>If you are interested in VasSonic, don't forget to STAR <a href="https://github.com/Tencent/VasSonic">it</a>.</p>
+<p>VasSonic's mission is MAKING WEB MUCH BETTER!</p>
+<p>Thank you for reading ~</p>
+<!--kg-card-end: markdown-->
+</div>
+</article>
+<nav class="post-nav"><a href="/blog/centos-7-2/">← 从零到壹-Centos7.2</a><a href="/blog/">文章列表</a><a href="/blog/wo-men-zai-wei-shi-yao-er-huo/">我们在为什么而活？ →</a></nav>
+</main><footer><a class="brand" href="/">Helibin.</a><span>© 2026 Helibin · 用心构建</span><a href="/blog/">历史文章 ↗</a></footer><script>const root=document.documentElement,theme=document.querySelector('#theme');try{root.dataset.theme=localStorage.getItem('helibin-theme')|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}theme.onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('helibin-theme',root.dataset.theme)}catch{}};const menu=document.querySelector('#menu'),nav=document.querySelector('#nav');menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')});</script><script src="/motion.js" defer></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  if(!links.length) return;
+  var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function highlight(){
+    var idx=0;
+    for(var i=0;i<targets.length;i++){
+      if(targets[i] && targets[i].getBoundingClientRect().top<=120) idx=i;
+    }
+    links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+  }
+  window.addEventListener('scroll',highlight,{passive:true});
+  highlight();
+})();
+</script>
